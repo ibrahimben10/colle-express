@@ -1771,9 +1771,10 @@ a,button,summary,label,select,input,.item{touch-action:manipulation}
 
 
 /* ===================== Accueil : le labo, la bibliothèque (js/vitrine.js) ===================== */
-.shead-sub{margin:10px 0 0;max-width:52ch}
+.shead-sub{margin:14px 0 0;max-width:52ch}
+.shead h2 + .shead-sub{margin-top:clamp(12px,1.6vw,18px)}
 /* Le labo */
-.lab{border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);box-shadow:var(--e2);overflow:hidden}
+#laboBox.lab{border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);box-shadow:var(--e2);overflow:hidden}
 .lab-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);padding:0 var(--s3);overflow-x:auto;scrollbar-width:none}
 .lab-tabs [role=tab]{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:14px 16px 12px;font-weight:600;font-size:15px;color:var(--soft);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color var(--d-fast),border-color var(--d-med) var(--ease)}
 .lab-tabs [role=tab][aria-selected=true]{color:var(--ink);border-color:var(--terra)}
@@ -2246,7 +2247,7 @@ pre.code{border:1px solid var(--line-soft);border-left:1px solid var(--line-soft
 .stamp{font-variant-numeric:tabular-nums;letter-spacing:0}
 .pf,#app .pf{background-image:none!important}
 .pf::before{display:none!important}
-.scribble{display:none}
+.scribble svg{display:none}
 .sitefoot{font-size:12px;color:var(--faint)}
 .sitefoot b{font-weight:600;letter-spacing:0;text-transform:none}
 .pf-margin{display:none}
