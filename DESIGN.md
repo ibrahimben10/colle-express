@@ -40,3 +40,13 @@ Contraste vérifié ≥ 4,5:1 pour tous les textes.
 ## Mouvement
 
 Fondus et légères montées de 6 px en 220 ms `cubic-bezier(.23,1,.32,1)` ; tiroir de fiche en 300 ms `cubic-bezier(.32,.72,0,1)` ; aucun rebond ni ondulation. `prefers-reduced-motion` : opacité seule.
+
+## v5 · « Observatoire de nuit » (décembre 2026)
+Même univers que le portfolio (ibrahimben10.github.io). Remplace la « copie double ».
+- **Nuit** (thème sombre) : fond `#070A16`, cartes `#0F1630`, encre `#EEF0F7`, ambre d'étoile `#E9B872` (actions), cyan de signal `#7CD4E8`, crème `#F1E6CF`.
+- **Aube** (thème clair) : papier `#F3EEE4`, cartes `#FBF8F2`, encre `#151A2C`, bleu nuit `#1F2A5A` (actions), ambre brûlé `#9A5B12`.
+- **Typographie** : Newsreader (titres, auto-hébergée), IBM Plex Sans (texte), IBM Plex Mono (code, chiffres). Les maths restent en Latin Modern via MathJax.
+- **Plus de Seyès, de marge rouge ni d'écriture manuscrite** : feuilles nettes, filets ambre, encadrés à cadre entier (plus de liseré à gauche).
+- **Accueil** : univers 3D three.js (`js/src/universe.js` → `js/universe.min.js`), chargé après la page, seulement avec WebGL et sans « économie de données ». Pages d'exercices : aucune 3D.
+- Couche CSS : fin de `css/style.css` (« v5 »), elle surcharge les jetons ; `correction.html` reste claire et imprimable, en palette « aube ».
+- Reconstruire la 3D : `npm i three@0.187.0 && npx esbuild@0.24 js/src/universe.js --bundle --minify --format=esm --outfile=js/universe.min.js`

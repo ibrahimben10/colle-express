@@ -2603,3 +2603,80 @@ main#contenu:focus{outline:none}
 .cm-moi{border-color:color-mix(in srgb,var(--blue) 55%,var(--line));box-shadow:inset 3px 0 0 var(--blue)}
 .cm-prive .cm-id .small svg{width:13px;height:13px;vertical-align:-2px}
 @media (max-width:520px){.cm-top{flex-wrap:wrap;gap:10px}.cm-top .cm-id{flex:1 1 calc(100% - 50px)}.cm-lvl{flex:1 1 100%;margin-left:46px;text-align:left}.cm-lvl .small{display:inline;margin-left:4px}}
+
+/* =====================================================================
+   v5 : « Observatoire de nuit » (2026-12), même univers que le portfolio
+   Nuit : encre bleu nuit, papier crème, ambre d'étoile, cyan de signal.
+   Aube (thème clair) : papier chaud, encre bleu nuit, ambre brûlé.
+   Titres : Newsreader. Texte : IBM Plex Sans. Code et chiffres : IBM Plex Mono.
+   Les maths restent rendues par MathJax (Latin Modern dans les énoncés).
+   ===================================================================== */
+@font-face{font-family:'Newsreader';src:url(../fonts/newsreader-opsz.woff2) format('woff2');font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:'Newsreader';src:url(../fonts/newsreader-opsz-italic.woff2) format('woff2');font-weight:200 800;font-style:italic;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url(../fonts/plex-sans-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url(../fonts/plex-sans-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url(../fonts/plex-sans-600.woff2) format('woff2');font-weight:600 700;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(../fonts/plex-mono-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(../fonts/plex-mono-500.woff2) format('woff2');font-weight:500 600;font-display:swap}
+:root{
+ --desk:light-dark(#F3EEE4,#070A16);
+ --paper:var(--desk);--bg:var(--desk);
+ --card:light-dark(#FBF8F2,#0F1630);--card2:light-dark(#F6F1E7,#141C3A);--wash:light-dark(#ECE5D7,#0B1022);
+ --chip:light-dark(#E9E2D3,#1A2342);
+ --ink:light-dark(#151A2C,#EEF0F7);--soft:light-dark(#4F5669,#A9B1C8);--faint:light-dark(#5F6476,#8A92AC);
+ --line:light-dark(#DDD3C1,#222B4A);--line-soft:light-dark(#E7DFD0,#1A2240);--rule:var(--line-soft);--grid:var(--line-soft);
+ --star:light-dark(#9A5B12,#E9B872);--signal:light-dark(#1E6F86,#7CD4E8);--creme:light-dark(#1F2A5A,#F1E6CF);
+ --bic:light-dark(#1F2A5A,#E9B872);--bic-h:light-dark(#2B3A8C,#F1CF95);--on-bic:light-dark(#FFF8EC,#1A1206);
+ --blue:var(--bic);--accent:var(--bic);--btn:var(--bic);--btn-h:var(--bic-h);--btn-p:var(--bic-h);--on-btn:var(--on-bic);--terra:var(--bic);--terra-ink:var(--bic);--elec:var(--signal);
+ --accent-soft:light-dark(#E8E2F0,#1A2142);--ring:light-dark(#1F2A5A55,#E9B87280);
+ --rouge:light-dark(#A83A4A,#E58F9A);--rouge-soft:light-dark(#F6E4E2,#2E1720);--red:var(--rouge);
+ --green:light-dark(#2D6B3E,#7FD69A);--amber:light-dark(#9A5B12,#E9B872);--gold:var(--amber);
+ --seyes:transparent;--seyes-fort:transparent;--marge:transparent;
+ --couv:light-dark(#1F2A5A,#0B1022);--couv2:light-dark(#2B3A8C,#141C3A);--on-couv:#F1E6CF;--on-couv-soft:light-dark(#C9CDE6,#A9B1C8);
+ --navy:var(--ink);
+ --m-maths:light-dark(#3E3A9C,#A8A4FF);--m-physique:light-dark(#9A5B12,#E9B872);--m-chimie:light-dark(#1E6F86,#7CD4E8);--m-info:light-dark(#2D6B3E,#7FD69A);
+ --fb:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;--fd:var(--fb);--fs:'Newsreader','Iowan Old Style',Georgia,serif;--fh:var(--fs);
+ --fdisp:'Newsreader','Iowan Old Style',Georgia,serif;--fmain:'Newsreader','Iowan Old Style',Georgia,serif;--fsig:'Newsreader',Georgia,serif;
+ --fm:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;--fcode:var(--fm);
+ --r:12px;--r-sm:8px;--r-md:12px;--r-lg:18px;
+ --e1:0 1px 0 light-dark(#28200f0d,#00000066),0 1px 3px light-dark(#28200f12,#00000055);
+ --e2:0 1px 2px light-dark(#28200f14,#00000066),0 18px 40px -24px light-dark(#28200f40,#000000cc);
+ --e3:0 2px 6px light-dark(#28200f17,#00000077),0 30px 70px -30px light-dark(#28200f59,#000000e6);
+ --code-bg:light-dark(#EFE8DB,#060914);--code-ink:light-dark(#151A2C,#D9DEEC);
+}
+body{background:var(--desk);color:var(--ink);font-family:var(--fb)}
+::selection{background:var(--star);color:light-dark(#FFF8EC,#1A1206)}
+html{scrollbar-color:light-dark(#C9BCA5,#2C3760) transparent;accent-color:var(--star)}
+h1,h2,#app h1,#app h2,#auth h1,#auth h2{font-family:var(--fdisp);font-weight:400;letter-spacing:-.02em}
+.wm i,.top .brand .wm i,.lbrand .wm i{color:var(--star)}
+/* plus de stylo : les traits soulignés deviennent un filet d'étoile */
+.trait-rouge::after,.fiche-corps .fh2::after,.colle-page h1::after,.fiches-idx h1::after{background:linear-gradient(90deg,var(--star),transparent)!important;height:2px!important;-webkit-mask:none!important;mask:none!important;filter:none!important;border-radius:2px}
+.wm::after{background:var(--star)!important;-webkit-mask:none!important;mask:none!important;height:2px!important;border-radius:2px}
+.main-rouge{font-family:var(--fdisp);font-style:italic;font-weight:400;color:var(--star)}
+.letter .sig{font-family:var(--fdisp);font-style:italic}
+/* plus de copie double : feuilles nettes, sans lignes ni marge */
+.seyes,#app .copy{background-image:none!important}
+.fcard::before{display:none}
+/* boutons principaux : comme le portfolio */
+:is(.btn.primary,.primary,button.primary){background:var(--bic);color:var(--on-bic);border-color:var(--bic)}
+:is(.btn.primary,.primary,button.primary):hover{background:var(--bic-h);border-color:var(--bic-h)}
+/* titres : la même voix que le portfolio */
+#auth .hero3 h1{font-weight:400;letter-spacing:-.03em;line-height:1}
+/* feuilles nettes : plus de lignes, de marge rouge ni de coin corné */
+.sheetp .page{background-image:none!important;transform:none!important;padding-left:56px!important;border-radius:18px!important}
+.sheetp .page::before,.sheetp .page::after,.vx-card::before,.acard::before,.about-card::before,.cn-page::before{display:none!important}
+.vx-card{padding-left:var(--s4)!important}
+/* encadrés : plus de liseré à gauche, un cadre entier et une teinte */
+:is(.story .ex,.notice,.gate,.expl,.relu,.ana,.callout,.sol-coms li.is-err){border:1px solid var(--line)!important;border-radius:var(--r-md)!important}
+.story .ex{background:var(--card2)}
+.notice{background:color-mix(in srgb,var(--amber) 8%,var(--card));border-color:color-mix(in srgb,var(--amber) 35%,var(--line))!important}
+.gate,.expl{background:color-mix(in srgb,var(--star) 7%,var(--card));border-color:color-mix(in srgb,var(--star) 30%,var(--line))!important}
+.sol-coms li.is-err{background:color-mix(in srgb,var(--rouge) 8%,var(--card));border-color:color-mix(in srgb,var(--rouge) 40%,var(--line))!important}
+
+/* univers 3D de l'accueil (js/universe.min.js) ; sinon, rien ne change */
+#auth .hero3{isolation:isolate}
+#auth .hero3 canvas.universe{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:0;transition:opacity 1.6s var(--ease-out);pointer-events:none}
+#auth .hero3.is-3d canvas.universe{opacity:1}
+#auth .hero3.is-3d{background-image:none!important}
+.wm-trait path,.top .brand .wm-trait path{stroke:var(--star)!important}
+@media print{#auth .hero3 canvas.universe{display:none}}
