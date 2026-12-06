@@ -8,56 +8,56 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-v2-64.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-v2-32.png">
-<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <script src="js/mathjax-config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 <style>
 /* Page de correction partageable : une feuille claire, imprimable et exportable en PDF */
 :root{color-scheme:light}
-body{background-color:#F1EFE9}
-.bar{position:sticky;top:0;z-index:5;background:#ffffffee;backdrop-filter:blur(6px);border-bottom:1px solid #DEDBD2}
+body{background-color:#F3EEE4}
+.bar{position:sticky;top:0;z-index:5;background:#ffffffee;backdrop-filter:blur(6px);border-bottom:1px solid #DDD3C1}
 .bar .in{max-width:860px;margin:auto;display:flex;gap:8px;align-items:center;padding:10px 14px;flex-wrap:wrap}
-.bar .home{margin-right:auto;display:flex;gap:8px;align-items:center;text-decoration:none;color:#202522;font-weight:700}
+.bar .home{margin-right:auto;display:flex;gap:8px;align-items:center;text-decoration:none;color:#151A2C;font-weight:700}
 .bar .home .crest{width:auto;height:32px;background:#fff;border-radius:9px;padding:2px 4px}
-.sheet{--ink:#202522;--soft:#5C635E;--line:#DEDBD2;--card:#fff;--wash:#F1EFE9;--chip:#E9E7E0;--red:#B3261E;--blue:#235347;--green:#2F6B3A;--amber:#8A5A00;--bg:#fff;
-  color:#202522;max-width:820px;margin:18px auto 40px;background:#fff;border:1px solid #DEDBD2;border-radius:16px;padding:34px 40px 30px 56px;position:relative;box-shadow:0 10px 30px -18px #20252233}
-.sheet::before{content:"";position:absolute;top:0;bottom:0;left:30px;width:2px;background:linear-gradient(#235347,#D97952)}
-.sh-head{display:flex;gap:12px;align-items:center;border-bottom:2px solid #235347;padding-bottom:12px;margin-bottom:18px}
+.sheet{--ink:#151A2C;--soft:#4F5669;--line:#DDD3C1;--card:#fff;--wash:#F3EEE4;--chip:#E9E2D3;--red:#B3261E;--blue:#1F2A5A;--green:#2F6B3A;--amber:#8A5A00;--bg:#fff;
+  color:#151A2C;max-width:820px;margin:18px auto 40px;background:#fff;border:1px solid #DDD3C1;border-radius:16px;padding:34px 40px 30px 56px;position:relative;box-shadow:0 10px 30px -18px #151A2C33}
+.sheet::before{content:"";position:absolute;top:0;bottom:0;left:30px;width:2px;background:linear-gradient(#1F2A5A,#9A5B12)}
+.sh-head{display:flex;gap:12px;align-items:center;border-bottom:2px solid #1F2A5A;padding-bottom:12px;margin-bottom:18px}
 .sh-head .crest{width:auto;height:44px}
-.sh-head .t{flex:1;min-width:0}.sh-head small{white-space:nowrap}.sh-head b{font-family:var(--fd);font-weight:800;letter-spacing:-.02em;font-size:21px;display:block;white-space:nowrap}.sh-head small{color:#5C635E}
-.sh-head .lvl{text-align:right;font-size:13px;color:#5C635E}
-.sheet h1{font-size:32px;margin:4px 0 14px;color:#202522}
+.sh-head .t{flex:1;min-width:0}.sh-head small{white-space:nowrap}.sh-head b{font-family:var(--fd);font-weight:800;letter-spacing:-.02em;font-size:21px;display:block;white-space:nowrap}.sh-head small{color:#4F5669}
+.sh-head .lvl{text-align:right;font-size:13px;color:#4F5669}
+.sheet h1{font-size:32px;margin:4px 0 14px;color:#151A2C}
 .openall{text-align:center;margin:10px 0}.sheet .co{margin:16px 0}
-.sheet h2.part{font-family:var(--fd);font-size:14px;letter-spacing:.07em;text-transform:uppercase;color:#235347;margin:28px 0 10px;font-weight:800}
+.sheet h2.part{font-family:var(--fd);font-size:14px;letter-spacing:.07em;text-transform:uppercase;color:#1F2A5A;margin:28px 0 10px;font-weight:800}
 .sheet .fig{position:static;max-width:440px;margin:14px auto}
 /* (ancienne liste d'indices) */.hints{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .hints li{display:grid;grid-template-columns:auto 1fr;gap:10px;border:1px solid #f0c9cb;background:#fdf5f5;border-radius:10px;padding:8px 12px}
 .hints .n{font-family:var(--fd);font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:#8A5A00;font-weight:800;line-height:1.3}
 .hints p{margin:.1em 0}
-.sh-foot{margin-top:28px;border-top:1px solid #DEDBD2;padding-top:10px;font-size:12.5px;color:#5C635E;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sh-foot{margin-top:28px;border-top:1px solid #DDD3C1;padding-top:10px;font-size:12.5px;color:#4F5669;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .step,.qs>li,.fig,.result,.hints li,.donnees{break-inside:avoid;page-break-inside:avoid}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#202522;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90vw;opacity:1;display:block}.toast::before{display:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#151A2C;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90vw;opacity:1;display:block}.toast::before{display:none}
 .toast:empty{display:none}
 @media(max-width:700px){.sheet{margin:0;border-radius:0;border:0;padding:20px 16px 20px 34px}.sheet::before{left:18px}.sheet h1{font-size:26px}.bar .lbl{display:none}.sh-head .lvl{display:none}}
 /* ---------- PDF / impression : une vraie feuille de corrigé, aérée et sans cadres superflus ---------- */
 @media print{
   @page{size:A4;margin:15mm 14mm 17mm 14mm;
-    @bottom-left{content:"Colle express · corrigé détaillé";font:8.5pt Manrope,sans-serif;color:#5C635E}
-    @bottom-right{content:counter(page) " / " counter(pages);font:8.5pt Manrope,sans-serif;color:#5C635E}}
+    @bottom-left{content:"Colle express · corrigé détaillé";font:8.5pt "IBM Plex Sans",sans-serif;color:#4F5669}
+    @bottom-right{content:counter(page) " / " counter(pages);font:8.5pt "IBM Plex Sans",sans-serif;color:#4F5669}}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   html,body{background:#fff!important}
   .bar,.toast,.noprint,.chev,.co-e,.sh-foot,details.acc>summary small{display:none!important}
   .sheet{max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;font-size:10.5pt;line-height:1.5}
   .sheet::before{display:none}
-  .sh-head{border-bottom:1.6pt solid #235347;padding-bottom:7pt;margin-bottom:12pt}
+  .sh-head{border-bottom:1.6pt solid #1F2A5A;padding-bottom:7pt;margin-bottom:12pt}
   .sh-head .crest{height:34px}.sh-head b{font-size:16pt}
   .sheet h1{font-size:21pt;line-height:1.15;margin:0 0 12pt;letter-spacing:-.02em}
   .sheet .co{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0 0 14pt!important;break-inside:auto!important}
   .sheet .co::before,.sheet .co::after{display:none!important}
-  .sheet .co-h{display:flex;align-items:baseline;gap:8pt;font-size:10pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#235347;
-    border-bottom:.8pt solid #DEDBD2;padding:0 0 3pt;margin:0 0 7pt;break-after:avoid}
-  .sheet .co-meta{margin-left:auto;font-size:8.5pt;font-weight:600;letter-spacing:0;text-transform:none;color:#5C635E}
+  .sheet .co-h{display:flex;align-items:baseline;gap:8pt;font-size:10pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#1F2A5A;
+    border-bottom:.8pt solid #DDD3C1;padding:0 0 3pt;margin:0 0 7pt;break-after:avoid}
+  .sheet .co-meta{margin-left:auto;font-size:8.5pt;font-weight:600;letter-spacing:0;text-transform:none;color:#4F5669}
   .enonce{font-size:11pt}
   .sheet .fig{max-width:320px;margin:8pt auto;break-inside:avoid}
   /* indices : deux lignes sobres */
@@ -68,7 +68,7 @@ body{background-color:#F1EFE9}
   .sheet details.hint-acc>summary .hn{width:15pt;height:15pt;font-size:8pt}
   .sheet details.hint-acc .acc-body{padding:2pt 0 0 21pt!important;font-size:10pt;color:#334}
   /* correction : le titre devient un intitulé de section */
-  .sheet details.corr-acc>summary{display:block;padding:0!important;margin:0 0 8pt;font-size:10pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#2F6B3A;border-bottom:.8pt solid #DEDBD2;padding-bottom:3pt!important}
+  .sheet details.corr-acc>summary{display:block;padding:0!important;margin:0 0 8pt;font-size:10pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#2F6B3A;border-bottom:.8pt solid #DDD3C1;padding-bottom:3pt!important}
   .sheet details.corr-acc>summary .acc-t b{font:inherit;color:inherit}
   .sheet .acc-body{padding:0!important;border:0!important}
   .result{break-inside:avoid;border:1pt solid #9fcfb5!important;background:#f1f9f4!important;border-radius:8pt;padding:7pt 10pt!important;margin:0 0 10pt}
@@ -88,10 +88,20 @@ body{background-color:#F1EFE9}
   p,li{orphans:3;widows:3}
 }
 @media screen{.bar{display:block!important}}.bar .home{font-weight:600}
-.wmk{font-family:var(--fd);font-weight:600;font-size:20px;letter-spacing:-.02em;color:#202522}.wmk i{font-weight:400;color:#A84A26}
-.sheet::before{background:#D97952!important;width:1.5px!important;opacity:.7}
+.wmk{font-family:var(--fd);font-weight:600;font-size:20px;letter-spacing:-.02em;color:#151A2C}.wmk i{font-weight:400;color:#9A5B12}
+.sheet::before{background:#9A5B12!important;width:1.5px!important;opacity:.7}
 .sh-head .crest{display:none}
 .shlogo{display:block;height:44px;width:auto;margin-bottom:4px}@media print{.shlogo{height:34px}}
+
+/* v5 « aube » : même univers que l'accueil (papier chaud, encre bleu nuit, ambre) */
+body{font-family:var(--fb)}
+.sheet{--card:#FBF8F2;--bg:#FBF8F2;--wash:#F3EEE4;background:#FBF8F2}
+.sheet::before{display:none!important}
+.sheet{padding-left:40px}
+@media(max-width:700px){.sheet{padding-left:16px}}
+.sheet h1,.sh-head b,.wmk{font-family:var(--fdisp);font-weight:400;letter-spacing:-.02em}
+.wmk i{font-style:italic}
+.bar{background:#F3EEE4ee}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1D1D1F">

@@ -41,7 +41,7 @@
     </div>
   </div></header>
 
-  <section class="hero3" id="top">
+  <section class="hero3" id="top" data-universe>
     <svg class="hero-sci" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <g class="sci-wave"><path d="M-200 520 Q -150 470 -100 520 T 0 520 T 100 520 T 200 520 T 300 520 T 400 520 T 500 520 T 600 520 T 700 520 T 800 520 T 900 520 T 1000 520 T 1100 520 T 1200 520 T 1300 520 T 1400 520"/></g>
       <g class="sci-orbit"><circle cx="1040" cy="120" r="70"/><circle cx="1040" cy="120" r="3" class="f"/><line x1="1040" y1="120" x2="1110" y2="120"/><path d="M1110 120 l-9 -5 m9 5 l-9 5"/></g>
@@ -325,6 +325,16 @@
 
 <dialog id="dlg"><div class="dh"><h3 id="dlgT"></h3><button class="btn" id="dlgX">Fermer</button></div><div class="db" id="dlgB"></div></dialog>
 
+<script>
+/* Univers 3D de l'accueil : chargé après la page, seulement si WebGL existe, sans « économie de données » */
+(function(){
+  var c=navigator.connection||{};
+  if(c.saveData||/2g/.test(c.effectiveType||'')||(navigator.deviceMemory&&navigator.deviceMemory<2))return;
+  var k=document.createElement('canvas');if(!(k.getContext('webgl2')||k.getContext('webgl')))return;
+  function go(){var h=document.querySelector('[data-universe]');if(!h||!h.offsetParent)return;var s=document.createElement('script');s.type='module';s.src='js/universe.min.js';document.body.appendChild(s)}
+  if(document.readyState==='complete')setTimeout(go,300);else addEventListener('load',function(){setTimeout(go,300)});
+})();
+</script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>
