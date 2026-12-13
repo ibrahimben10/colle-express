@@ -4,6 +4,12 @@
   "compatibility_date": "2026-11-01",
   // Adresse publique gratuite : https://colle-express.<compte>.workers.dev
   "workers_dev": true,
+  // Nom de domaine (acheté chez Cloudflare Registrar le 13/12/2026) : Cloudflare crée lui-même
+  // les enregistrements DNS et le certificat HTTPS au déploiement.
+  "routes": [
+    { "pattern": "colle-express.com", "custom_domain": true },
+    { "pattern": "www.colle-express.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./",
     "not_found_handling": "single-page-application"
