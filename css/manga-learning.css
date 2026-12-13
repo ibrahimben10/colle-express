@@ -1,0 +1,52 @@
+
+/* Manga scientifique — cover art and quiet study panels */
+:root{--manga-stroke:light-dark(#15131A,#F4EEE2);--manga-red:light-dark(#B9251C,#FF5A4C);--manga-yellow:#FFD23F;--manga-blue:light-dark(#1E5CCB,#85B1FF);--manga-tone:light-dark(#15131A15,#F4EEE21A);--desk:light-dark(#F5EFE3,#121017);--paper:var(--desk);--bg:var(--desk);--card:light-dark(#FFFCF5,#1D1A24);--card2:light-dark(#F4EDDF,#26222F);--wash:light-dark(#ECE4D3,#19161F);--chip:light-dark(#E9DFCE,#2E2937);--ink:light-dark(#15131A,#F4EEE2);--soft:light-dark(#3D3944,#CFC8BC);--faint:light-dark(#5C5764,#A59F96);--line:light-dark(#C8BCA7,#51495C);--line-soft:light-dark(#D9CFBC,#3A3545);--bic:light-dark(#B9251C,#FFD23F);--bic-h:light-dark(#942017,#FFE27B);--on-bic:light-dark(#FFFFFF,#121017);--on-blue:var(--on-bic);--star:var(--manga-red);--signal:var(--manga-blue);--brand:var(--manga-red);--accent-soft:light-dark(#F3DDD5,#3B2E24);--campus-tint:var(--card2);--campus-warm:var(--card2);--ring:light-dark(#1E5CCB66,#85B1FF80);--couv:light-dark(#F5EFE3,#19161F);--couv2:var(--card2);--on-couv:var(--ink);--on-couv-soft:var(--soft);--fdisp:Inter,"Arial Black","Segoe UI",sans-serif;--fmain:var(--fdisp);--r:5px;--r-sm:4px;--r-md:6px;--r-lg:8px;--e1:0 1px 0 var(--line);--e2:2px 2px 0 var(--line);--e3:4px 4px 0 var(--manga-stroke)}
+::selection{background:var(--manga-yellow);color:#15131A}
+:is(#auth,#app) :is(button,a,input,select,textarea):focus-visible{outline:3px solid var(--manga-blue);outline-offset:3px}
+#auth .lnav,#app .top{background:var(--paper)!important;border-bottom:2px solid var(--manga-stroke);box-shadow:none!important}
+#auth .wm,#app .wm{font-family:var(--fdisp);font-weight:850;letter-spacing:-.06em;font-size:clamp(20px,2.4vw,27px);padding-bottom:0}
+#auth .wm i,#app .wm i{display:inline-block;background:#B9251C;color:#fff;font-style:normal;font-weight:850;padding:3px 6px;transform:rotate(-2deg);border:1px solid var(--manga-stroke)}
+#auth .wm-trait,#app .wm-trait{display:none}
+#auth .hero3,#auth .hero3.is-3d{isolation:isolate;border-bottom:3px solid var(--manga-stroke);background-image:radial-gradient(var(--manga-tone) 1px,transparent 1.5px)!important;background-size:9px 9px}
+#auth .hero3 .lin{align-items:center}
+#auth .hero3 h1{font-family:var(--fdisp);font-weight:850;line-height:1.04;font-size:clamp(38px,5.4vw,72px);letter-spacing:-.055em;text-wrap:balance}
+#auth .hero3 h1 em{font-family:inherit;font-weight:850;font-style:normal;color:#fff;background:#B9251C;padding:0 .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#auth .hero3 .kick span{background:var(--card);border:1px solid var(--manga-stroke);border-radius:3px;color:var(--ink);font-weight:650}
+#auth .hero3 .kick span:first-child{background:var(--manga-yellow);color:#15131A}
+#auth .hero3 .lead{max-width:60ch;background:var(--card);border:2px solid var(--manga-stroke);padding:16px 18px;box-shadow:3px 3px 0 var(--manga-stroke)}
+#auth .hero3 .rotline{color:var(--manga-red)}
+#auth .hero3 .scribble path{stroke:var(--manga-red);opacity:1}
+#auth .hero3 .ledger{background:var(--card);border:2px solid var(--manga-stroke);border-radius:4px;padding-block:12px;box-shadow:var(--e3)}
+#auth .hero3 .ledger b{font-family:var(--fm);font-weight:700;color:var(--ink)}
+#auth .sheetp{perspective:1000px}
+#auth .sheetp .page{border:3px solid var(--manga-stroke)!important;border-radius:4px!important;box-shadow:8px 8px 0 var(--manga-yellow),10px 10px 0 var(--manga-stroke);padding-left:clamp(16px,3vw,32px)!important;transform:rotateY(-5deg) rotateZ(1deg)!important;transition:transform .35s ease}
+#auth .sheetp:hover .page{transform:rotateY(0) rotateZ(0)!important}
+#auth .lsec{border-bottom:2px solid var(--manga-stroke)}
+#auth .shead h2,#auth .aside h2{font-family:var(--fdisp);font-weight:800;letter-spacing:-.045em;line-height:1.12}
+#auth .shead .num{display:inline-block;width:fit-content;background:var(--manga-yellow);color:#15131A;border:2px solid var(--manga-stroke);padding:5px 10px;font-family:var(--fm);font-weight:600;transform:rotate(-1deg)}
+#auth .acard,#auth .story .ex,#auth .modes3>div,#auth .defs>div{border:2px solid var(--manga-stroke)!important;border-radius:5px!important;box-shadow:3px 3px 0 var(--manga-stroke)}
+#auth .modes3>div:nth-child(2){border-top:5px solid var(--manga-blue)!important}
+#auth .modes3>div:nth-child(3){border-top:5px solid var(--manga-red)!important}
+#auth .btn,#auth .themebtn{border-radius:4px;border:2px solid var(--manga-stroke)}
+#auth .btn.primary{background:var(--bic);color:var(--on-bic);box-shadow:3px 3px 0 var(--manga-stroke)}
+#auth .btn.primary:not(:disabled):hover{background:var(--bic-h);transform:translate(-1px,-1px)}
+#auth .btn.primary:not(:disabled):active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--manga-stroke)}
+#auth .btn.ghost{border-color:transparent}
+#auth .acard :is(input,select,textarea){border-radius:4px}
+#auth #lectures{background:var(--card2)}
+#app .top .tabs a,#app .top .tabs button{color:var(--ink)}
+#app .work>.panel,#app .strip{border:1px solid var(--line);border-radius:6px;box-shadow:2px 2px 0 var(--line)}
+#app .strip{background:var(--card);border-top:3px solid var(--manga-red)}
+#app .strip .mini b{color:var(--ink);font-family:var(--fm)}
+#app .filters{border-radius:5px 5px 0 0}
+#app .items .item{border-radius:4px}
+#app .items .item[aria-current=true]{background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--manga-red)}
+#app .items .item[aria-current=true] .t{color:var(--ink)}
+#app .btn,#app .favtoggle,#app .filters :is(input,select){border-radius:5px}
+#app .copy{background-color:var(--card);padding-left:clamp(18px,3vw,40px)!important}
+#app .copy h2,#app .view>h1,#app .colle-page>h1{font-family:var(--fdisp);font-weight:750;letter-spacing:-.035em}
+#app .fcard,.fcard{border-radius:5px;box-shadow:2px 2px 0 var(--line)}
+#app .fcard:hover,.fcard:hover{border-color:var(--manga-blue)}
+@media(max-width:760px){#auth .hero3 h1{font-size:clamp(36px,8.5vw,55px)}#auth .sheetp .page{transform:none!important;box-shadow:4px 4px 0 var(--manga-yellow),6px 6px 0 var(--manga-stroke)}#auth .hero3 .lead{padding:12px}#auth .hero3 .ledger{box-shadow:2px 2px 0 var(--manga-stroke)}#app .copy{padding-left:16px!important}}
+@media(prefers-reduced-motion:reduce){#auth .sheetp .page,#auth .sheetp:hover .page{transform:none!important;transition:none!important}#auth .btn.primary{transition:none!important}}
+@media print{#app .copy,#app .work>.panel{box-shadow:none;border:0}}
