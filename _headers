@@ -18,3 +18,7 @@
   Cache-Control: public, max-age=0, must-revalidate
 /sw.js
   Cache-Control: no-cache
+
+# Toujours en HTTPS : le navigateur ne repasse plus jamais par http:// (1 an).
+/*
+  Strict-Transport-Security: max-age=31536000
