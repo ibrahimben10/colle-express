@@ -55,11 +55,11 @@ function renderListe(el, C) {
     <header class="cb-head">
       <p class="kicker">${ic('target')} Filière MP · Session 2027</p>
       <h1>Concours <em>blancs</em></h1>
-      <p class="cb-sub">${C.sujets.length} épreuves chronométrées avec corrigés détaillés, inspirées des sujets de 2023 à 2026.</p>
+      <p class="cb-sub">${C.sujets.length} épreuves chronométrées avec corrigés détaillés, élaborées à partir d’une sélection d’annales MP de 2000 à 2026.</p>
       ${statut(C)}
-      <details class="cb-methode"><summary>Comment ces pronostics sont construits</summary>
-        <p>Pour chaque concours, nous avons relevé le thème et les chapitres de chaque épreuve MP des sessions 2023 à 2026. Exemples : à Mines, l'électromagnétisme n'apparaît plus en physique depuis 2023 ; à CCINP, les espaces euclidiens et la réduction reviennent presque chaque année en Maths 2 ; à Centrale, la fonction ζ est tombée en 2025 et en 2026. Chaque sujet indique la tendance qui l'a motivé.</p>
-        <p><b>Ce sont des pronostics, pas des fuites.</b> Personne ne connaît les sujets 2027. Ces épreuves sont des entraînements ciblés, conformes au programme MP, dans le format de chaque concours.</p>
+      <details class="cb-methode"><summary>Annales et méthode de préparation</summary>
+        <p>Les thèmes ont été repérés dans les index MP de 2000 à 2024, puis confrontés à une sélection de sujets, dont ceux de 2025 et 2026. Ces concours blancs sont des créations indépendantes. Ils ne prédisent pas les sujets de 2027.</p>
+        <p>Annales à consulter : <a href="https://www.concours-commun-inp.fr/fr/epreuves/annales/annales-mp.html">CCINP</a> · <a href="https://concoursminesponts.fr/annales/">Mines-Ponts</a> · <a href="https://www.concours-centrale-supelec.fr/sujets-rapports">CentraleSupélec</a> · <a href="https://www.polytechnique.edu/admission-cycle-ingenieur/sujets-et-rapports">Polytechnique</a>.</p>
       </details>
     </header>
     <div class="cb-bar">
@@ -147,20 +147,37 @@ async function attentePaiement(el, id, typeset) {
   el.querySelector('.panel').innerHTML = `<p>Le paiement n'est pas encore confirmé. Rechargez la page dans une minute. Si l'accès ne s'active pas, écrivez à <a href="mailto:${esc(CONFIG.ENVOI_EMAIL)}">${esc(CONFIG.ENVOI_EMAIL)}</a> avec l'adresse de votre compte.</p><p><a class="btn" href="#concours">Retour aux concours blancs</a></p>`;
 }
 
+function couverture(s) {
+  const [discipline,...theme] = s.titre.split(' — ');
+  const total = s.parties.reduce((n,p)=>n+(p.enonce.match(/^\d+\. /gm)||[]).length,0);
+  return `<header class="epreuve">
+    <div class="ep-ligne"><strong>COLLE EXPRESS</strong><span>SESSION 2027</span></div>
+    <p class="ep-filiere">Concours blanc · Filière MP</p>
+    <h1>${esc(discipline)}</h1>
+    <p class="ep-duree">Durée : ${dureeTxt(s.duree)} &nbsp; · &nbsp; ${total} questions</p>
+    <p class="ep-theme">${esc(theme.join(' — '))}</p>
+    <div class="ep-notice">Numéroter les réponses et justifier chaque résultat. Toute hypothèse supplémentaire doit être explicitée. Un résultat admis pour poursuivre doit être signalé.${/Physique/.test(s.titre)?' Préciser les unités et commenter les ordres de grandeur.':/Informatique/.test(s.titre)?' Rédiger les programmes en Python et les requêtes en SQL.':''}</div>
+    ${s.parties.length===5?'<p class="ep-court">Parcours de 3 h : parties I à IV. Épreuve de 4 h : parties I à V.</p>':''}
+  </header>`;
+}
+
 async function renderSujet(el, meta, typeset) {
   let s;
   try { s = await api.cbSujet(meta.id); } catch (x) { s = null; }
   if (!s) { el.innerHTML = `<div class="cb-page">${entete(meta)}<div class="panel pad"><p>Sujet indisponible.</p></div></div>`; return; }
-  el.innerHTML = `<div class="cb-page cb-exam">${entete(meta)}
-    <div class="cb-outils"><label class="cb-jump">Aller à<select aria-label="Aller à une partie"><option value="">Choisir une partie</option>${s.parties.map((p,i)=>`<option value="${i}">${esc(p.titre)}</option>`).join("")}</select></label><button class="btn" id="cbChrono">${ic('clock')} Lancer le chrono</button><span class="cb-temps" id="cbTemps" role="timer" aria-live="off"></span><button class="btn ghost" id="cbTout">${ic('eye')} Voir les corrigés</button></div>
+  el.innerHTML = `<div class="cb-page cb-exam"><a class="btn ghost" href="#concours">${ic("back")} Tous les concours blancs</a>
+    <div class="cb-outils"><label class="cb-jump">Aller à<select aria-label="Aller à une partie"><option value="">Choisir une partie</option>${s.parties.map((p,i)=>`<option value="${i}">${esc(p.titre)}</option>`).join("")}</select></label><button class="btn" id="cbChrono">${ic('clock')} Lancer le chrono</button><span class="cb-temps" id="cbTemps" role="timer" aria-live="off"></span><button class="btn ghost" id="cbTout">${ic('eye')} Voir les corrigés</button><button type="button" class="btn ghost" id="cbPrint">Imprimer le sujet</button></div>
+    <article class="ep-feuille">${couverture(s)}
     ${s.parties.map((p, i) => `<section class="panel pad cb-partie" tabindex="-1">
       <h2>${esc(p.titre)}</h2>
       ${schemaPhysique(meta.id, i)}
       <div class="cb-enonce enonce">${enonceHTML(p.enonce)}</div>
       <details class="cb-corrige"><summary>${ic('check')} Corrigé — ${esc(p.titre)}</summary><div class="corrige">${fmtCorrige(p.corrige)}</div></details>
     </section>`).join('')}
-    <p class="small">Sujet original Colle Express, rédigé pour l'entraînement. Toute reproduction ou diffusion est interdite.</p>
+    <p class="ep-fin">Fin de l’épreuve</p></article>
+    <details class="cb-prono"><summary>Repères dans les annales</summary>${rich(meta.pronostic)}</details>
   </div>`;
+  el.querySelector('#cbPrint').onclick = () => window.print();
   const jump = el.querySelector('.cb-jump select');
   jump.onchange = () => {
     if (!jump.value) return;
@@ -201,6 +218,23 @@ function schemaPhysique(id, i) {
   const zone = (x,y,w,h) => '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="var(--manga-blue)" opacity=".15"/>';
   let fig, title;
   switch (id + '/' + i) {
+    case 'cb27-ccinp-p/0':
+      title = 'Rail fixe et électroaimant mobile en coupe';
+      fig = zone(38,18,275,26)+line('M38 18H313V44H38Z M76 75H114V139H238V75H276V169H76Z M300 44V75 M293 75H307 M293 44H307 M25 63V131l-5 -9m5 9l5 -9')
+        +[89,99,109,119].map(y=>line('M67 '+y+'h56')).join('')
+        +label(180,37,'Rail')+label(316,65,'h')+label(27,151,'g')+label(165,105,'Bobine')+label(176,160,'Fer');
+      break;
+    case 'cb27-mines-p/2':
+      title = 'Deux profils de densité de même intégrale';
+      fig = line('M46 161V12l-4 8m4 -8l4 8 M32 150H335l-8 -4m8 4l-8 4 M46 150L176 28L306 150')
+        + '<path d="M46 89H306V150" stroke="currentColor" stroke-dasharray="6 4" stroke-width="2" fill="none"/>'
+        + label(20,25,'n')+label(341,171,'z')+label(46,173,'0')+label(176,173,'L/2')+label(306,173,'L');
+      break;
+    case 'cb27-centrale-pc/2':
+      title = 'Électrolyse en milieu acide, collecte séparée des gaz';
+      fig = zone(35,106,290,64)+line('M35 86V170H325V86 M98 137V33H151 M208 33H262V137 M151 18V48 M208 18V48 M162 24V42 M197 24V42 M162 33H197 M66 144V79H130V144 M230 144V79H294V144 M180 88V170')
+        +label(131,25,'+')+label(226,25,'−')+label(180,190,'Membrane')+label(140,126,'H⁺')+label(219,126,'H⁺');
+      break;
     case 'cb27-ccinp-p/1':
       title = 'Cadre mobile entrant dans un champ sortant du plan';
       fig = zone(175,4,179,164) + line('M175 4V168 M90 44H244V138H90Z M74 44V138 M68 44H80 M68 138H80 M244 91H303l-9 -5m9 5l-9 5 M16 153H56l-7 -4m7 4l-7 4 M16 153V113l-4 7m4 -7l4 7')
