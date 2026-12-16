@@ -155,6 +155,7 @@ async function renderSujet(el, meta, typeset) {
     <div class="cb-outils"><button class="btn" id="cbChrono">${ic('clock')} Lancer le chrono (${dureeTxt(s.duree)})</button><span class="cb-temps" id="cbTemps" role="timer" aria-live="off"></span><button class="btn ghost" id="cbTout">${ic('eye')} Afficher tous les corrigés</button></div>
     ${s.parties.map((p, i) => `<section class="panel pad cb-partie">
       <h2>${esc(p.titre)}</h2>
+      ${schemaPhysique(meta.id, i)}
       <div class="cb-enonce enonce">${enonceHTML(p.enonce)}</div>
       <details class="cb-corrige"><summary>${ic('check')} Corrigé — ${esc(p.titre)}</summary><div class="corrige">${fmtCorrige(p.corrige)}</div></details>
     </section>`).join('')}
@@ -175,4 +176,51 @@ async function renderSujet(el, meta, typeset) {
   el.querySelector('#cbTout').onclick = () => el.querySelectorAll('.cb-corrige').forEach(d => d.open = true);
   typeset?.(el);
   scrollTo(0, 0);
+}
+
+// Schémas de principe indépendants du texte des épreuves.
+function schemaPhysique(id, i) {
+  const line = d => '<path d="'+d+'" stroke="currentColor" fill="none" stroke-width="2"/>';
+  const label = (x,y,t) => '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="currentColor" font-size="16">'+t+'</text>';
+  const zone = (x,y,w,h) => '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="var(--manga-blue)" opacity=".15"/>';
+  let fig, title;
+  switch (id + '/' + i) {
+    case 'cb27-ccinp-p/1':
+      title = 'Cadre mobile entrant dans un champ sortant du plan';
+      fig = zone(175,4,179,164) + line('M175 4V168 M90 44H244V138H90Z M74 44V138 M68 44H80 M68 138H80 M244 91H303l-9 -5m9 5l-9 5 M16 153H56l-7 -4m7 4l-7 4 M16 153V113l-4 7m4 -7l4 7')
+        + label(58,96,'a') + label(275,79,'v') + label(175,188,'x = 0') + label(264,26,'⊙ B') + label(57,174,'x') + label(17,104,'y')
+        + [207,328].map(x => [65,124].map(y => label(x,y,'⊙')).join('')).join('');
+      break;
+    case 'cb27-ccinp-p/3':
+      title = 'Filtre RC passe-bas, sortie aux bornes du condensateur';
+      fig = line('M65 45H122V35H192V55H122V45 M192 45H290 M230 45V92 M204 92H256 M204 102H256 M230 102V150 M65 150H290 M55 146V49l-5 9m5 -9l5 9 M300 146V49l-5 9m5 -9l5 9')
+        + label(157,26,'R') + label(189,102,'C') + label(30,103,'uₑ') + label(325,103,'uₛ');
+      break;
+    case 'cb27-mines-p/0':
+      title = 'Onde plane polarisée suivant x, propagation suivant z';
+      fig = line('M45 164V18l-5 9m5 -9l5 9 M26 95H341l-9 -5m9 5l-9 5 M45 95V43l-5 9m5 -9l5 9')
+        + '<path d="M45 43 C100 43 100 147 155 147 S210 43 265 43 Q301 43 320 95" stroke="var(--manga-blue)" stroke-width="2.5" fill="none"/>'
+        + label(25,24,'x') + label(342,118,'z') + label(22,64,'E') + label(178,181,'Profil à t = 0');
+      break;
+    case 'cb27-mines-p/3':
+      title = 'Guide plan vu en coupe, champ électrique suivant y';
+      fig = zone(62,23,274,12)+zone(62,147,274,12)+line('M62 35H336 M62 147H336 M84 169V12l-5 9m5 -9l5 9 M84 147H350l-9 -5m9 5l-9 5 M145 91H291l-9 -5m9 5l-9 5')
+        + label(30,40,'x = a') + label(30,152,'x = 0') + label(105,17,'x') + label(344,170,'z') + label(212,76,'Vide') + label(211,118,'Propagation');
+      break;
+    case 'cb27-centrale-pc/0':
+      title = 'Lentille convergente éclairée par un faisceau axial';
+      fig = line('M14 95H347 M142 25V165 M134 34L142 25L150 34 M134 156L142 165L150 156 M307 89V101 M74 25V165 M68 25H80 M68 165H80')
+        + [48,95,142].map(y=>'<path stroke="var(--manga-red)" fill="none" stroke-width="2" d="M14 '+y+'H142 M108 '+y+'l-8 -4m8 4l-8 4"/>').join('')
+        + label(54,85,'D') + label(154,116,'O') + label(309,120,'F′') + label(145,185,'Lentille');
+      break;
+    case 'cb27-centrale-pc/1':
+      title = 'Coupe de la paroi du réservoir de sels fondus';
+      fig = zone(130,20,100,122)+line('M130 20V142 M230 20V142 M130 159H230 M130 152V166 M230 152V166')
+        + label(66,69,'Sels fondus')+label(66,97,'T')+label(180,69,'Isolant')+label(180,97,'λ')+label(294,69,'Extérieur')+label(294,97,'T₀')+label(180,180,'e');
+      break;
+    default: return '';
+  }
+  return `<figure style="max-width:480px;margin:16px auto;text-align:center;break-inside:avoid">
+    <svg viewBox="0 0 360 196" role="img" aria-label="${title}" style="width:100%;display:block">${fig}</svg>
+    <figcaption class="small">${title}</figcaption></figure>`;
 }
