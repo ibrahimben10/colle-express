@@ -19,7 +19,7 @@ export const CONFIG = {
   // Concours blancs payants : lien de paiement Stripe (Payment Link, paiement unique) — vide tant qu'il n'est pas créé.
   // Le site ajoute ?client_reference_id=<utilisateur> ; le webhook « stripe-webhook » active 1 an d'accès.
   // Tant que c'est false, la rubrique n'est visible que pour le compte prof/admin (aperçu privé).
-  CONCOURS_PUBLIC: false,
+  CONCOURS_PUBLIC: true,
   STRIPE_LINK: '',
   PRIX_CONCOURS: '5 €',
 
