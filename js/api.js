@@ -81,6 +81,7 @@ function classer(e, map = {}) {
   if (/error sending|smtp|sending .*email/i.test(code + ' ' + m)) return 'email_send';
   if (/email_address_invalid|validation_failed/.test(code) || /invalid format|validate email|email address .* invalid/i.test(m)) return 'invalid_email';
   if (/Invalid login credentials/i.test(m)) return map.invalid_credentials || 'invalid_credentials';
+  if (code === 'user_banned' || /banned/i.test(m)) return 'banned';
   if (/Email not confirmed/i.test(m)) return map.email_not_confirmed || 'email_not_confirmed';
   if (/should be different/i.test(m)) return map.same_password || 'same_password';
   if (/Auth session missing/i.test(m)) return map.AuthSessionMissingError || 'link_invalid';
@@ -384,6 +385,17 @@ export const api = {
   async moderationFile() {
     if (DEMO) { const L = ls.get('demo-sig', []); return L.map(s => ({...s, n: 1, motifs: [s.motif], details: s.details ? [s.details] : [], extrait: '', dernier: new Date().toISOString()})); }
     const { data, error } = await sb.rpc('moderation_file'); if (error) throw new Error(errFr(error)); return data || [];
+  },
+  /* ---------- administration (rôle prof) ---------- */
+  async adminMembres() {
+    if (DEMO) return [];
+    const { data, error } = await sb.rpc('admin_membres'); if (error) throw new Error(errFr(error)); return data || [];
+  },
+  async adminBannir(uid, motif, jours) {
+    const { error } = await sb.rpc('admin_bannir', {p_user: uid, p_motif: motif || '', p_jours: jours}); if (error) throw new Error(errFr(error));
+  },
+  async adminDebannir(uid) {
+    const { error } = await sb.rpc('admin_debannir', {p_user: uid}); if (error) throw new Error(errFr(error));
   },
   async moderer(type, id, action) {
     if (DEMO) { ls.set('demo-sig', ls.get('demo-sig', []).filter(s => !(s.cible_type === type && s.cible_id === id))); return; }

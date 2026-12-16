@@ -13,6 +13,7 @@ export const MSG = {
   missing_name: 'Indiquez votre prénom et votre nom.',
   mismatch: 'Les deux mots de passe ne sont pas identiques.',
   invalid_credentials: 'Adresse e-mail ou mot de passe incorrect.',
+  banned: 'Ce compte a été suspendu par l’administrateur.',
   email_not_confirmed: 'Votre adresse n’est pas encore confirmée : ouvrez l’e-mail reçu à l’inscription (regardez aussi dans les spams) et cliquez sur son lien. Après un renvoi, seul le dernier e-mail est valable.',
   rate_limit: 'Trop de demandes en peu de temps. Patientez quelques minutes avant de réessayer.',
   server: 'Impossible de traiter votre demande pour le moment. Veuillez réessayer ultérieurement.',

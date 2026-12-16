@@ -1141,8 +1141,49 @@ function renderSuivi() {
 let built = false;
 function renderProf(full) {
   if (!api.isProf) return;
-  if (!built || full) { buildProf(); renderModeration($('#pMod')); }
+  if (!built || full) { buildProf(); renderModeration($('#pMod')); loadMembres(); }
   updateProf();
+}
+
+/* ---- Membres : liste complète, recherche, bannissement ---- */
+let MEMBRES = [];
+async function loadMembres() {
+  const box = $('#pMem'); if (!box) return;
+  try { MEMBRES = await api.adminMembres(); drawMembres(); }
+  catch (x) { box.innerHTML = `<div class="empty">Liste indisponible : ${esc(x.message)}</div>`; }
+}
+function drawMembres() {
+  const q = ($('#memQ')?.value || '').trim().toLowerCase(), f = $('#memF')?.value || 'tous';
+  const L = MEMBRES.filter(m => (!q || [m.email, m.nom, m.pseudo].some(s => (s || '').toLowerCase().includes(q)))
+    && (f === 'tous' || (f === 'bannis') === !!m.banni_jusqua));
+  $('#memN').textContent = `${MEMBRES.length} membres · ${MEMBRES.filter(m => m.banni_jusqua).length} bannis`;
+  const fin = d => new Date(d).getFullYear() > new Date().getFullYear() + 50 ? 'définitivement' : 'jusqu’au ' + new Date(d).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short', year: 'numeric'});
+  $('#pMemRows').innerHTML = L.map(m => `<tr>
+      <td data-l="Membre"><span class="person">${avatar(m.id, m.nom)}<span><b>${esc(m.nom || m.pseudo || 'Sans nom')}</b>${m.role === 'prof' ? ' <span class="small">admin</span>' : ''}<br><span class="small">${esc(m.email || '')}${m.confirme ? '' : ' · non confirmé'}</span></span></span></td>
+      <td data-l="Inscrit">${fmtDate(m.inscrit)}</td>
+      <td data-l="Connexion">${ago(m.connexion)}</td>
+      <td data-l="Activité" class="r">${m.n_com} com. · ${m.n_sol} sol.${m.n_sig ? ` · <b>${m.n_sig} signal.</b>` : ''}</td>
+      <td data-l="Statut">${m.banni_jusqua ? `<b style="color:var(--bad,#c0392b)">Banni ${fin(m.banni_jusqua)}</b>${m.motif ? `<br><span class="small">${esc(m.motif)}</span>` : ''}` : 'Actif'}</td>
+      <td data-l="">${m.role === 'prof' ? '' : m.banni_jusqua
+        ? `<button class="btn" data-unban="${esc(m.id)}">${ic('check')} Débannir</button>`
+        : `<button class="btn danger" data-ban="${esc(m.id)}">${ic('trash')} Bannir</button>`}</td></tr>`).join('')
+    || '<tr><td colspan="6" class="empty">Aucun membre ne correspond.</td></tr>';
+}
+function banDialog(id) {
+  const m = MEMBRES.find(x => x.id === id); if (!m) return;
+  $('#dlgT').textContent = `Bannir ${m.nom || m.email}`;
+  $('#dlgB').innerHTML = `<div class="form">
+    <p class="small">Le compte ${esc(m.email || '')} ne pourra plus se connecter et ses sessions ouvertes sont coupées. Son profil est retiré de la communauté. Rien n’est supprimé : tu peux le débannir à tout moment.</p>
+    <label class="field">Durée<select id="banJ"><option value="1">1 jour</option><option value="7" selected>7 jours</option><option value="30">30 jours</option><option value="">Définitif</option></select></label>
+    <label class="field">Motif (visible par toi seul)<input id="banM" maxlength="300" placeholder="Ex. : spam, insultes…"></label>
+    <div class="row"><button class="btn danger" id="banGo">${ic('trash')} Confirmer le bannissement</button><button class="btn" id="banNo">Annuler</button></div></div>`;
+  $('#banNo').onclick = () => $('#dlg').close();
+  $('#banGo').onclick = async () => {
+    $('#banGo').disabled = true;
+    try { await api.adminBannir(id, $('#banM').value.trim(), $('#banJ').value ? +$('#banJ').value : null); $('#dlg').close(); toast('Membre banni.', 'ok'); loadMembres(); }
+    catch (x) { $('#banGo').disabled = false; toast(x.message, 'error'); }
+  };
+  $('#dlg').showModal();
 }
 function buildProf() {
   built = true;
@@ -1150,6 +1191,12 @@ function buildProf() {
     <div class="pagehead"><h2>Tableau de bord</h2><span class="small">${esc(CONFIG.NOM_PROF)} · ${new Date().toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'})}</span></div>
     <div class="stats" id="pStats"></div>
     <h3 class="sec">${ic('key')} Modération <span class="small">signalements en attente</span></h3><div class="panel" style="padding:12px 16px" id="pMod"></div>
+    <h3 class="sec">${ic('users')} Membres <span class="small" id="memN"></span></h3>
+    <div class="panel" style="padding:12px 16px" id="pMem">
+      <div class="row" style="align-items:end"><label class="field">Rechercher (nom, pseudo, e-mail)<input id="memQ" type="search"></label>
+        <label class="field" style="flex:0 1 160px">Afficher<select id="memF"><option value="tous">Tous</option><option value="actifs">Actifs</option><option value="bannis">Bannis</option></select></label></div>
+      <div class="scroll"><table class="stack"><thead><tr><th>Membre</th><th>Inscrit</th><th>Connexion</th><th class="r">Activité</th><th>Statut</th><th></th></tr></thead><tbody id="pMemRows"><tr><td colspan="6"><span class="spin"></span></td></tr></tbody></table></div>
+    </div>
     <h3 class="sec">${ic('live')} En direct</h3><div class="live" id="pLive"></div>
     <div class="grid2">
       <div><h3 class="sec">${ic('users')} Élèves</h3>
@@ -1173,6 +1220,13 @@ function buildProf() {
 `;
   $('#pRows').onclick = e => { const tr = e.target.closest('[data-st]'); if (tr) studentDialog(tr.dataset.st); };
   $('#pRows').onkeydown = e => { const tr = e.target.closest('[data-st]'); if (tr && e.key === 'Enter') studentDialog(tr.dataset.st); };
+  $('#memQ').oninput = $('#memF').onchange = () => drawMembres();
+  $('#pMemRows').onclick = async e => {
+    const b = e.target.closest('[data-ban]'); if (b) return banDialog(b.dataset.ban);
+    const u = e.target.closest('[data-unban]'); if (!u) return;
+    u.disabled = true;
+    try { await api.adminDebannir(u.dataset.unban); toast('Membre débanni.', 'ok'); loadMembres(); } catch (x) { u.disabled = false; toast(x.message, 'error'); }
+  };
   $('#aSave').onclick = addExercise;
   $('#impFile') && ($('#impFile').onchange = e => importPhoto(e.target.files[0]));
   $('#pBank').onclick = async e => { const b = e.target.closest('[data-del]'); if (!b) return; b.disabled = true; try { await api.delBanque(b.dataset.del); BANK = await api.banque(); updateProf(); } catch { b.disabled = false; } };
