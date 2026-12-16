@@ -1,7 +1,7 @@
 {
   "name": "Colle express — Prépa scientifique",
   "short_name": "Colle express",
-  "description": "Colles de maths et physique-chimie pour la prépa MP : groupes, réponses sur l’honneur, notation entre pairs, indices et corrigés détaillés.",
+  "description": "Colles de maths, physique-chimie et informatique pour la prépa MP : groupes, réponses sur l’honneur, notation entre pairs, indices et corrigés détaillés.",
   "lang": "fr",
   "id": "./",
   "start_url": "./index.html#exercices",
