@@ -16,30 +16,29 @@ const ago = d => { const s = (Date.now() - Date.parse(d)) / 1000; return s < 60 
 const plural = (n, s, p = s + 's') => `${n} ${n > 1 ? p : s}`;
 
 /* ===================== PAGE COMMUNAUTÉ ===================== */
-let F = {q: '', filiere: '', matiere: '', etab: '', collections: false, suivis: false}, TAB = 'annuaire', PAGE = 0, LIST = [];
+let F = {q: '', filiere: '', matiere: '', etab: '', collections: false}, TAB = 'annuaire', PAGE = 0, LIST = [];
 export async function renderCommunaute(el, tab) {
   if (tab) TAB = tab;
   el.innerHTML = `<div class="cm">
-    <header class="cm-head"><div><h1>Les membres de Colle express</h1>
-      <p class="cn-sub">Tous les membres, classés par niveau (points d’expérience gagnés en travaillant les exercices). Les profils privés n’affichent que leur nom et leur niveau.</p></div>
-      <div class="seg" role="tablist" aria-label="Communauté"><button role="tab" data-tab="annuaire" aria-selected="${TAB === 'annuaire'}">${ic('users')} Annuaire</button><button role="tab" data-tab="fil" aria-selected="${TAB === 'fil'}">${ic('live')} Mes abonnements</button></div></header>
+    <header class="cm-head"><div><h1>${TAB === 'fil' ? 'Mes abonnements' : 'Mes amis'}</h1>
+      <p class="cn-sub">${TAB === 'fil' ? 'Les dernières publications des membres que tu suis.' : 'Les membres que tu suis, et toi, classés par niveau (points d’expérience gagnés en travaillant les exercices). Cherche un nom pour trouver de nouveaux amis.'}</p></div>
+      <div class="seg" role="tablist" aria-label="Communauté"><button role="tab" data-tab="annuaire" aria-selected="${TAB === 'annuaire'}">${ic('users')} Mes amis</button><button role="tab" data-tab="fil" aria-selected="${TAB === 'fil'}">${ic('live')} Mes abonnements</button></div></header>
     <div id="cmBody"></div></div>`;
   el.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { location.hash = b.dataset.tab === 'fil' ? '#communaute/fil' : '#communaute'; });
   const body = el.querySelector('#cmBody');
   if (TAB === 'fil') return renderFil(body);
   body.innerHTML = `<form class="cm-filters" id="cmF" role="search">
-      <div class="cm-q"><span aria-hidden="true">${ic('search')}</span><label class="sr" for="cmQ">Rechercher un membre</label><input id="cmQ" type="search" placeholder="Nom, @identifiant ou mot de la présentation" value="${esc(F.q)}"></div>
+      <div class="cm-q"><span aria-hidden="true">${ic('search')}</span><label class="sr" for="cmQ">Rechercher un membre</label><input id="cmQ" type="search" placeholder="Trouver un membre : nom, @identifiant…" value="${esc(F.q)}"></div>
       <label class="sr" for="cmFil">Filière</label><select id="cmFil"><option value="">Toutes filières</option>${FILIERES.map(f => `<option ${F.filiere === f ? 'selected' : ''}>${f}</option>`).join('')}</select>
       <label class="sr" for="cmMat">Matière d’intérêt</label><select id="cmMat"><option value="">Toutes matières</option>${DOMAINES.map(d => `<option ${F.matiere === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select>
       <label class="sr" for="cmEt">Établissement</label><input id="cmEt" placeholder="Établissement" value="${esc(F.etab)}">
       <label class="mini-tg"><input type="checkbox" id="cmCol" ${F.collections ? 'checked' : ''}> Avec collections publiques</label>
-      <label class="mini-tg"><input type="checkbox" id="cmSui" ${F.suivis ? 'checked' : ''}> Que je suis</label>
     </form>
     <div id="cmList" aria-live="polite"></div>`;
   const f = body.querySelector('#cmF');
   let t = 0;
   const go = () => { clearTimeout(t); t = setTimeout(async () => {
-    F = {q: f.cmQ.value.trim(), filiere: f.cmFil.value, matiere: f.cmMat.value, etab: f.cmEt.value.trim(), collections: f.cmCol.checked, suivis: f.cmSui.checked};
+    F = {q: f.cmQ.value.trim(), filiere: f.cmFil.value, matiere: f.cmMat.value, etab: f.cmEt.value.trim(), collections: f.cmCol.checked};
     PAGE = 0; await load(body, false); }, 250); };
   f.addEventListener('input', go); f.addEventListener('submit', e => { e.preventDefault(); go(); });
   await load(body, false);
@@ -47,11 +46,17 @@ export async function renderCommunaute(el, tab) {
 async function load(body, more) {
   const box = body.querySelector('#cmList');
   if (!more) box.innerHTML = `<div role="status" aria-label="Chargement">${'<div class="skel-item"><span class="skel"></span><span class="skel skel-l w60"></span><span class="skel skel-l w40"></span></div>'.repeat(4)}</div>`;
+  // Sans recherche : seulement mes amis (les membres que je suis) et moi. Avec une recherche : tous les membres.
+  const cherche = Object.values(F).some(Boolean);
   let L;
-  try { L = await api.annuaire(F, PAGE); } catch (x) { box.innerHTML = `<div class="panel empty">Annuaire indisponible pour le moment.</div>`; return; }
+  try { L = await api.annuaire({...F, suivis: !cherche}, PAGE); } catch (x) { box.innerHTML = `<div class="panel empty">Liste indisponible pour le moment.</div>`; return; }
   LIST = more ? LIST.concat(L) : L;
-  box.innerHTML = LIST.length ? `<ul class="cm-list">${LIST.map(cardHTML).join('')}</ul>${L.length === 24 ? '<button class="btn wide" id="cmMore">Afficher plus de membres</button>' : ''}`
-    : `<div class="panel empty">${Object.values(F).some(Boolean) ? 'Aucun membre ne correspond à ces filtres (les filtres autres que le nom ne s’appliquent qu’aux profils publics).' : 'Aucun membre pour l’instant.'}</div>`;
+  // Entre amis, le rang est recalculé dans le groupe (ex æquo au même rang).
+  if (!cherche) LIST.forEach((m, i) => { m.rang = i && LIST[i - 1].xp === m.xp ? LIST[i - 1].rang : i + 1; });
+  const seul = !cherche && LIST.every(m => m.moi);
+  box.innerHTML = (LIST.length ? `${cherche ? '<p class="small cm-res">Résultats de la recherche parmi tous les membres (rang général).</p>' : ''}<ul class="cm-list">${LIST.map(cardHTML).join('')}</ul>${L.length === 24 ? `<button class="btn wide" id="cmMore">Afficher plus ${cherche ? 'de membres' : 'd’amis'}</button>` : ''}` : '')
+    + (seul ? `<div class="panel empty">Tu ne suis encore personne. Tape le nom d’un camarade dans la recherche ci-dessus, puis clique « Suivre » : il apparaîtra ici avec son niveau.</div>`
+      : !LIST.length ? `<div class="panel empty">${cherche ? 'Aucun membre ne correspond à ces filtres (les filtres autres que le nom ne s’appliquent qu’aux profils publics).' : 'Aucun ami pour l’instant.'}</div>` : '');
   box.querySelector('#cmMore')?.addEventListener('click', () => { PAGE++; load(body, true); });
   bindFollow(box, id => { const m = LIST.find(x => x.id === id); m.suivi = !m.suivi; m.abonnes += m.suivi ? 1 : -1; return m; }, m => { box.querySelector(`[data-follow="${m.id}"]`).outerHTML = followBtn(m.id, m.suivi); });
 }
@@ -86,7 +91,7 @@ async function renderFil(body) {
     const lien = e.k === 'collection' ? `#c/${esc(e.ref)}` : ex ? `#ex-${esc(ex.id)}` : `#u/${esc(e.username || e.u)}`;
     return `<li>${av(e.u, e.nom, e.photo)}<div><p><a class="who" href="#u/${esc(e.username || e.u)}"><b>${esc(e.nom)}</b></a> ${verbe[e.k] || ''}${ex ? ` sur <a href="#ex-${esc(ex.id)}">${esc(ex.titre)}</a>` : ''}${e.titre ? ` : <a href="${lien}">${esc(e.titre)}</a>` : ''} <span class="small">· ${ago(e.d)}</span></p>
       ${e.txt ? `<blockquote class="cm-ex">${esc(e.txt)}${e.txt.length >= 240 ? '…' : ''}</blockquote>` : ''}</div></li>`; }).join('')}</ol>`
-    : `<div class="panel empty">Rien pour l’instant. Suis des membres depuis l’annuaire : leurs solutions, collections et notes publiques apparaîtront ici.</div>`;
+    : `<div class="panel empty">Rien pour l’instant. Cherche des membres dans « Mes amis » et suis-les : leurs solutions, collections et notes publiques apparaîtront ici.</div>`;
 }
 
 /* ===================== SOLUTIONS D'ÉLÈVES (sous un exercice) ===================== */
@@ -190,7 +195,7 @@ export function openRelations(sens = 'abonnes', onChange = () => {}) {
     L = R.liste || [];
     const prives = R.prives ? `<p class="small rel-priv">${ic('lock')} ${R.prives === 1 ? '1 membre au profil privé' : R.prives + ' membres au profil privé'} ${s === 'abonnes' ? 'te suit' + (R.prives > 1 ? 'ent' : '') : ''} (non affiché${R.prives > 1 ? 's' : ''} par respect de leur choix).</p>` : '';
     body.innerHTML = L.length || R.prives ? `${L.length ? `<ul class="rel-list">${L.map(m => `<li><a class="cm-id" href="#u/${esc(m.username || m.id)}" data-close>${av(m.id, m.nom, m.photo)}<span><b>${esc(m.nom)}</b><span class="small">@${esc(m.username || '')}${m.filiere ? ' · ' + esc(m.filiere) : ''} · ${depuis(m.depuis)}</span></span></a>${followBtn(m.id, m.suivi)}</li>`).join('')}</ul>` : ''}${prives}`
-      : `<p class="small rel-vide">${s === 'abonnes' ? 'Personne ne te suit encore. Rends ton profil public et publie une solution ou une collection pour te faire connaître.' : 'Tu ne suis personne pour l’instant. Trouve des camarades dans l’annuaire de la Communauté.'}</p>`;
+      : `<p class="small rel-vide">${s === 'abonnes' ? 'Personne ne te suit encore. Rends ton profil public et publie une solution ou une collection pour te faire connaître.' : 'Tu ne suis personne pour l’instant. Cherche des camarades par leur nom dans Communauté → Mes amis.'}</p>`;
     bindFollow(body, id => { const m = L.find(x => x.id === id); m.suivi = !m.suivi; onChange(m.suivi ? 1 : -1); return m; },
       m => { body.querySelector(`[data-follow="${m.id}"]`).outerHTML = followBtn(m.id, m.suivi); });
   };
