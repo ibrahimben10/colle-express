@@ -16,6 +16,11 @@ export const CONFIG = {
   // Passe à true une fois la clé enregistrée dans les secrets Supabase et la fonction déployée.
   COLLEUR: true,
 
+  // Concours blancs payants : lien de paiement Stripe (Payment Link, paiement unique) — vide tant qu'il n'est pas créé.
+  // Le site ajoute ?client_reference_id=<utilisateur> ; le webhook « stripe-webhook » active 1 an d'accès.
+  STRIPE_LINK: '',
+  PRIX_CONCOURS: '5 €',
+
   NOM_PROF: 'BEN YAKHLEF IBRAHIM',
   NOM_SITE: 'Colle express',
   SOUS_TITRE: 'Classes préparatoires MP · Maths & Physique-Chimie',

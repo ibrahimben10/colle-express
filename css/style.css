@@ -2680,3 +2680,36 @@ h1,h2,#app h1,#app h2,#auth h1,#auth h2{font-family:var(--fdisp);font-weight:400
 #auth .hero3.is-3d{background-image:none!important}
 .wm-trait path,.top .brand .wm-trait path{stroke:var(--star)!important}
 @media print{#auth .hero3 canvas.universe{display:none}}
+
+/* ---------- Concours blancs ---------- */
+.cb-page{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.cb-head h1{margin:.2em 0 .3em}
+.cb-sub{max-width:68ch;color:var(--soft)}
+.cb-statut{display:flex;gap:8px;align-items:center;font-weight:600;margin:.6em 0}
+.cb-statut.ok{color:var(--green)}
+.cb-methode{margin-top:8px}.cb-methode summary{cursor:pointer;font-weight:600}
+.cb-methode p{max-width:68ch}
+.cb-mat h2{display:flex;gap:8px;align-items:center;font-size:20px;margin:.4em 0 .6em}
+.cb-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.cb-card{display:flex;flex-direction:column;gap:8px;padding:14px 16px;height:100%;text-decoration:none;color:var(--ink);transition:border-color .15s}
+.cb-card:hover,.cb-card:focus-visible{border-color:var(--blue)}
+.cb-tags{display:flex;flex-wrap:wrap;gap:6px}.cb-tags .badge{display:inline-flex;gap:4px;align-items:center}.cb-tags .ic{width:13px;height:13px}
+.cb-titre{font-size:17px;line-height:1.3}
+.cb-resume{color:var(--soft);font-size:15px;line-height:1.45}
+.cb-prono{border-left:3px solid var(--blue);padding:8px 12px;background:color-mix(in srgb,var(--blue) 6%,var(--card));border-radius:0 6px 6px 0;margin-top:8px}
+.cb-prono .dlab{display:block;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--blue);margin-bottom:2px}
+.cb-verrou h2{display:flex;gap:8px;align-items:center;font-size:20px}
+.cb-consent{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45;margin:12px 0}
+.cb-consent input{width:20px;height:20px;flex:none;margin-top:2px}
+.cb-outils{display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.cb-temps{font-variant-numeric:tabular-nums;font-weight:700}
+.cb-partie h2{margin-top:0}
+.cb-corrige{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.cb-corrige>summary{cursor:pointer;font-weight:700;display:flex;gap:8px;align-items:center;min-height:44px}
+.cb-legal{text-align:center}
+@media print{.cb-outils,.cb-page>.btn,#nav,#bnav{display:none!important}.cb-corrige{display:none}}
+.cb-page,.cb-partie,.cb-enonce,.cb-corrige{min-width:0;max-width:100%}
+.cb-page pre{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.cb-page .qs>li{min-width:0}
+.cb-page :not(pre)>code{white-space:normal;overflow-wrap:anywhere}
+.cb-partie{padding:22px 26px}@media(max-width:700px){.cb-partie{padding:16px 14px}}

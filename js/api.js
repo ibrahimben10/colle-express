@@ -332,6 +332,15 @@ export const api = {
     const { data, error } = await sb.rpc('annuaire', {p_q: f.q || '', p_filiere: f.filiere || '', p_matiere: f.matiere || '', p_etab: f.etab || '', p_collections: !!f.collections, p_suivis: !!f.suivis, p_page: page});
     if (error) throw new Error(errFr(error)); return data || [];
   },
+  /* ---------- concours blancs (accès payant) ---------- */
+  async cbCatalogue() {
+    if (DEMO) return {premium: false, fin: null, sujets: []};
+    const { data, error } = await sb.rpc('cb_catalogue'); if (error) throw new Error(errFr(error)); return data;
+  },
+  async cbSujet(id) {
+    const { data, error } = await sb.from('concours_blancs').select('id,titre,matiere,niveau,duree,parties').eq('id', id).maybeSingle();
+    if (error) throw new Error(errFr(error)); return data;
+  },
   async suivre(id, oui) {
     if (DEMO) throw new Error('Les abonnements nécessitent Supabase.');
     const r = oui ? await sb.from('abonnements').insert({suiveur_id: this.user.id, suivi_id: id}) : await sb.from('abonnements').delete().eq('suiveur_id', this.user.id).eq('suivi_id', id);
