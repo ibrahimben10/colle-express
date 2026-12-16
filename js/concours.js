@@ -8,7 +8,7 @@ import { ic } from './icons.js';
 
 const PRIX = CONFIG.PRIX_CONCOURS || '5 €';
 const MAT_IC = {Maths: 'sigma', Physique: 'atom', Informatique: 'code'};
-let CAT = null, CHRONO = null;
+let CHRONO = null;
 
 // Un énoncé de problème peut contenir des intertitres « **Partie II — …** » : chaque bloc est mis en forme séparément
 // (sinon l'intertitre serait rattaché à la question qui le précède).
@@ -16,16 +16,26 @@ const enonceHTML = t => String(t).split(/\n(?=\*\*Partie )/).map(b => fmtEnonce(
 const dureeTxt = m => m % 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m / 60} h`;
 const finTxt = d => new Date(d).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'});
 
-async function catalogue(force) {
-  if (!CAT || force) CAT = await api.cbCatalogue();
-  return CAT;
+function catalogue() {
+  return api.cbCatalogue();
+}
+
+function stripeLink() {
+  try {
+    const url = new URL(CONFIG.STRIPE_LINK);
+    return url.origin === 'https://buy.stripe.com' && !url.username && !url.password ? url.href : null;
+  } catch { return null; }
 }
 
 export async function renderConcours(el, sub, typeset) {
   el.innerHTML = `<div class="cb-page"><div class="panel pad"><p class="small">Chargement…</p></div></div>`;
   let C;
-  try { C = await catalogue(/(^|[?&])paye=1/.test(sub) || !CAT); }
-  catch (x) { el.innerHTML = `<div class="cb-page"><div class="panel pad"><p>Les concours blancs sont indisponibles pour le moment.</p><p class="small">${esc(x.message)}</p></div></div>`; return; }
+  try { C = await catalogue(); }
+  catch { el.innerHTML = `<div class="cb-page"><div class="panel pad"><p>Les concours blancs sont indisponibles pour le moment.</p><button type="button" class="btn">Réessayer</button></div></div>`; el.querySelector("button").onclick = () => renderConcours(el, sub, typeset); return; }
+  if (C.ferme || !C.sujets.length) {
+    el.innerHTML = '<div class="cb-page"><p role="status">Les concours blancs seront bientôt disponibles.</p></div>';
+    return;
+  }
   const id = (sub || '').split('?')[0];
   if (/(^|[?&])paye=1/.test(sub)) return attentePaiement(el, id, typeset);
   const s = id && C.sujets.find(x => x.id === id);
@@ -41,28 +51,56 @@ function statut(C) {
 
 function renderListe(el, C) {
   const mats = [...new Set(C.sujets.map(s => s.matiere))];
-  el.innerHTML = `<div class="cb-page">
+  el.innerHTML = `<div class="cb-page cb-catalogue">
     <header class="cb-head">
-      <p class="kicker">${ic('target')} Session 2027</p>
-      <h1>Concours blancs : nos pronostics 2027</h1>
-      <p class="cb-sub">Dix épreuves complètes, avec corrigés détaillés, construites à partir de l'étude des sujets 2023-2026 de chaque concours : thèmes récurrents, chapitres absents depuis plusieurs sessions, format et durée de chaque épreuve.</p>
+      <p class="kicker">${ic('target')} Filière MP · Session 2027</p>
+      <h1>Concours <em>blancs</em></h1>
+      <p class="cb-sub">${C.sujets.length} épreuves chronométrées avec corrigés détaillés, inspirées des sujets de 2023 à 2026.</p>
       ${statut(C)}
       <details class="cb-methode"><summary>Comment ces pronostics sont construits</summary>
         <p>Pour chaque concours, nous avons relevé le thème et les chapitres de chaque épreuve MP des sessions 2023 à 2026. Exemples : à Mines, l'électromagnétisme n'apparaît plus en physique depuis 2023 ; à CCINP, les espaces euclidiens et la réduction reviennent presque chaque année en Maths 2 ; à Centrale, la fonction ζ est tombée en 2025 et en 2026. Chaque sujet indique la tendance qui l'a motivé.</p>
         <p><b>Ce sont des pronostics, pas des fuites.</b> Personne ne connaît les sujets 2027. Ces épreuves sont des entraînements ciblés, conformes au programme MP, dans le format de chaque concours.</p>
       </details>
     </header>
+    <div class="cb-bar">
+      <div role="group" aria-label="Filtrer par matière" class="cb-filters">
+        ${['Toutes', ...mats].map((m,i) => `<button type="button" aria-pressed="${i===0}">${esc(m)}</button>`).join('')}
+      </div>
+      <label><input type="checkbox"> Sujets gratuits</label>
+      <span role="status"></span>
+    </div>
     ${mats.map(m => `<section class="cb-mat"><h2>${ic(MAT_IC[m] || 'book')} ${esc(m)}</h2><ul class="cb-list">${C.sujets.filter(s => s.matiere === m).map(carte).join('')}</ul></section>`).join('')}
     <p class="small cb-legal">Paiement unique de ${esc(PRIX)}, accès d'un an à tous les concours blancs, sans renouvellement automatique. <a href="cgv.html">Conditions de vente</a></p>
   </div>`;
+  const buttons = [...el.querySelectorAll('.cb-filters button')];
+  const free = el.querySelector('.cb-bar input');
+  let selected = 0;
+  function filter() {
+    let count = 0;
+    buttons.forEach((b,i) => b.setAttribute('aria-pressed', String(i === selected)));
+    el.querySelectorAll('.cb-mat').forEach((section,i) => {
+      const items = C.sujets.filter(s => s.matiere === mats[i]);
+      const before = count;
+      section.querySelectorAll('li').forEach((li,j) => {
+        li.hidden = (selected !== 0 && selected !== i+1) || (free.checked && !items[j].gratuit);
+        if (!li.hidden) count++;
+      });
+      section.hidden = count === before;
+    });
+    el.querySelector('.cb-bar [role=status]').textContent = count + (count === 1 ? ' sujet' : ' sujets');
+  }
+  buttons.forEach((b,i) => b.onclick = () => { selected = i; filter(); });
+  free.onchange = filter;
+  filter();
   scrollTo(0, 0);
 }
 
 function carte(s) {
-  return `<li><a class="cb-card panel" href="#concours/${esc(s.id)}">
+  return `<li><a class="cb-card panel" href="#concours/${encodeURIComponent(s.id)}">
     <span class="cb-tags"><span class="badge">${esc(s.niveau)}</span><span class="badge">${ic('clock')} ${dureeTxt(s.duree)}</span>${s.gratuit ? '<span class="badge honor">Gratuit</span>' : s.acces ? '' : `<span class="badge aide">${ic('lock')} ${esc(PRIX)}/an</span>`}</span>
     <b class="cb-titre">${esc(s.titre)}</b>
     <span class="cb-resume">${esc(s.resume)}</span>
+    <span class="cb-action">${s.acces ? 'Ouvrir le sujet' : 'Voir le détail'} <span aria-hidden="true">→</span></span>
   </a></li>`;
 }
 
@@ -74,7 +112,7 @@ function entete(s) {
 }
 
 function renderVerrou(el, s, C) {
-  const lien = CONFIG.STRIPE_LINK;
+  const lien = stripeLink();
   el.innerHTML = `<div class="cb-page">${entete(s)}
     <div class="panel pad cb-verrou">
       <p class="cb-resume">${esc(s.resume)}</p>
@@ -89,9 +127,9 @@ function renderVerrou(el, s, C) {
   if (ok) {
     ok.onchange = () => { pay.disabled = !ok.checked; };
     pay.onclick = () => {
+      if (!ok.checked || !api.user?.id || !lien) return;
       const u = new URL(lien);
       u.searchParams.set('client_reference_id', api.user.id);
-      if (api.user.email) u.searchParams.set('prefilled_email', api.user.email);
       location.href = u.toString();
     };
   }
@@ -100,9 +138,9 @@ function renderVerrou(el, s, C) {
 
 // Retour de Stripe : le webhook active l'accès en quelques secondes ; on interroge le catalogue jusqu'à 30 s.
 async function attentePaiement(el, id, typeset) {
-  el.innerHTML = `<div class="cb-page"><div class="panel pad" role="status"><p>${ic('clock')} Paiement reçu, activation de votre accès…</p></div></div>`;
+  el.innerHTML = `<div class="cb-page"><div class="panel pad" role="status"><p>${ic('clock')} Vérification du paiement en cours…</p></div></div>`;
   for (let i = 0; i < 10; i++) {
-    const C = await catalogue(true).catch(() => null);
+    const C = await catalogue().catch(() => null);
     if (C?.premium) { history.replaceState(null, '', '#concours' + (id ? '/' + id : '')); return renderConcours(el, id, typeset); }
     await new Promise(r => setTimeout(r, 3000));
   }
