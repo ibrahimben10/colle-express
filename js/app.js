@@ -156,13 +156,13 @@ function renderMe() {
 }
 async function afterLogin2() {
   const p = api.profile;
-  $('#nav').innerHTML = `<a href="#exercices" data-v="exercices" title="Exercices">${ic('book')}<span class="lbl">Exercices</span></a><a href="#fiches" data-v="fiches" title="Fiches de cours">${ic('list')}<span class="lbl">Fiches</span></a><a href="#concours" data-v="concours" title="Concours blancs 2027">${ic('target')}<span class="lbl">Concours</span></a><a href="#groupes" data-v="groupes" title="Groupes">${ic('users')}<span class="lbl">Groupes</span></a><a href="#suivi" data-v="suivi" title="Suivi">${ic('chart')}<span class="lbl">Suivi</span></a><a href="#carnet" data-v="carnet" title="Carnet">${ic('pen')}<span class="lbl">Carnet</span></a><a href="#communaute" data-v="communaute" title="Communauté">${ic('share')}<span class="lbl">Communauté</span></a><a href="#profil" data-v="profil" title="Profil">${ic('user')}<span class="lbl">Profil</span></a>` +
+  $('#nav').innerHTML = `<a href="#exercices" data-v="exercices" title="Exercices">${ic('book')}<span class="lbl">Exercices</span></a><a href="#fiches" data-v="fiches" title="Fiches de cours">${ic('list')}<span class="lbl">Fiches</span></a>${CONFIG.CONCOURS_PUBLIC || api.isProf ? `<a href="#concours" data-v="concours" title="Concours blancs 2027">${ic('target')}<span class="lbl">Concours</span></a>` : ''}<a href="#groupes" data-v="groupes" title="Groupes">${ic('users')}<span class="lbl">Groupes</span></a><a href="#suivi" data-v="suivi" title="Suivi">${ic('chart')}<span class="lbl">Suivi</span></a><a href="#carnet" data-v="carnet" title="Carnet">${ic('pen')}<span class="lbl">Carnet</span></a><a href="#communaute" data-v="communaute" title="Communauté">${ic('share')}<span class="lbl">Communauté</span></a><a href="#profil" data-v="profil" title="Profil">${ic('user')}<span class="lbl">Profil</span></a>` +
     (api.isProf ? `<a href="#prof" data-v="prof" title="Tableau de bord">${ic('live')}<span class="lbl lbl-long">Tableau de bord</span> <span class="count-pill" id="liveN">0</span></a>` : '') +
     '';   // « À propos » et l'envoi de sujets restent accessibles par le pied de page et « Mon suivi »
   initProfil({byId, all, LV, typeset, pickPhoto, ref: () => PREF, myAvatar: () => avatar(api.user.id, api.profile.full_name).replace('class="avatar"', 'class="avatar pe-av"'), setUsername: u => { MYUSER = u; }});
   api.monProfil().then(pp => { MYUSER = pp?.username || ''; }).catch(() => {});
   $('#bnav').innerHTML = $('#nav').innerHTML;
-  $('#bnav a[data-v=suivi]')?.remove(); $('#bnav a[data-v=prof]')?.remove(); $('#bnav a[data-v=carnet]')?.remove();   // le carnet s'ouvre depuis le profil : place pour « Concours »   // sur téléphone, le tableau de bord s'ouvre depuis le profil   // 5 entrées au plus sur téléphone ; « Mon suivi » reste accessible depuis le profil
+  $('#bnav a[data-v=suivi]')?.remove(); $('#bnav a[data-v=prof]')?.remove(); if ($('#bnav a[data-v=concours]')) $('#bnav a[data-v=carnet]')?.remove();   // le carnet s'ouvre depuis le profil : place pour « Concours »   // sur téléphone, le tableau de bord s'ouvre depuis le profil   // 5 entrées au plus sur téléphone ; « Mon suivi » reste accessible depuis le profil
   initCarnet({byId, all, typeset});
   initBiblio({byId, LV});
   initCommunaute({byId, typeset, avatar, myId: () => api.user.id,
@@ -278,6 +278,7 @@ function route() {
   }
   document.body.classList.toggle('detail', h === 'exercices' && !!CUR);
   if (h === 'prof' && !api.isProf) h = 'exercices';
+  if (h === 'concours' && !CONFIG.CONCOURS_PUBLIC && !api.isProf) h = 'exercices';
   if (h === 'envoyer') { h = 'apropos'; setTimeout(() => $('#envoi')?.scrollIntoView({behavior: 'smooth'}), 50); }
   let pref = null, pmode = '';
   let cref = null;

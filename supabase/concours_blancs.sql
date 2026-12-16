@@ -82,3 +82,23 @@ revoke all on function public.premium_activer(uuid, text, int, text) from public
 grant execute on function public.premium_activer(uuid, text, int, text) to service_role;
 grant execute on function public.cb_catalogue() to anon, authenticated;
 grant execute on function public.est_premium() to anon, authenticated;
+
+-- Aperçu privé : tant que cb_ouvert() renvoie false, seuls le prof/admin (et d'éventuels abonnés) voient les sujets,
+-- même les gratuits. Pour ouvrir à tous : remplacer « false » par « true ».
+create or replace function public.cb_ouvert() returns boolean language sql immutable as $$ select false $$;
+drop policy if exists cb_lecture on public.concours_blancs;
+create policy cb_lecture on public.concours_blancs for select to anon, authenticated
+  using ((gratuit and public.cb_ouvert()) or public.est_premium());
+create or replace function public.cb_catalogue()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select case when not public.cb_ouvert() and not public.est_premium()
+    then jsonb_build_object('premium', false, 'fin', null, 'ferme', true, 'sujets', '[]'::jsonb)
+    else jsonb_build_object(
+    'premium', public.est_premium(),
+    'fin', (select fin from public.premium where user_id = auth.uid()),
+    'sujets', coalesce((select jsonb_agg(jsonb_build_object(
+        'id', id, 'titre', titre, 'matiere', matiere, 'niveau', niveau, 'duree', duree, 'gratuit', gratuit,
+        'resume', resume, 'pronostic', pronostic, 'parties', jsonb_array_length(parties),
+        'acces', gratuit or public.est_premium()) order by ordre) from public.concours_blancs), '[]'::jsonb)) end;
+$$;
+grant execute on function public.cb_catalogue() to anon, authenticated;
