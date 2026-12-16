@@ -79,3 +79,28 @@
 .cb-action span{font-size:20px;line-height:1}
 .cb-catalogue :focus-visible{outline:3px solid var(--manga-blue);outline-offset:3px}
 @media(max-width:600px){.cb-filters{display:grid;grid-template-columns:1fr 1fr;width:100%}.cb-filters button{padding-inline:4px;font-size:14px}.cb-bar{gap:4px 8px;font-size:14px}.cb-catalogue .cb-statut{font-size:14px}}
+
+/* Lecture des concours blancs */
+#v-concours .cb-exam{width:100%;max-width:920px;gap:14px;padding:2px 6px 48px}
+.cb-exam>.btn{align-self:flex-start}
+.cb-cover{padding:clamp(16px,3vw,32px);border:2px solid var(--ink);border-radius:7px;box-shadow:4px 4px var(--ink);background:linear-gradient(105deg,var(--card) 62%,transparent),radial-gradient(var(--manga-tone) 1.5px,transparent 1.6px) 0 0/7px 7px,var(--card)}
+.cb-cover .kicker{display:inline-flex;align-items:center;gap:7px;background:#ffd23f;color:#15131a;border:1.5px solid;border-radius:3px;padding:5px 9px;margin:0;font-size:13px;letter-spacing:.02em}
+.cb-cover h1{font:800 clamp(28px,4vw,46px)/1.13 var(--fdisp);letter-spacing:-.035em;margin:14px 0}
+.cb-cover h1 span{display:inline-block;color:var(--manga-red);font-size:.77em;letter-spacing:-.02em}
+.cb-cover .cb-prono{padding:0;background:none;border:0;color:var(--soft);font-size:15px}
+.cb-prono summary{cursor:pointer;color:var(--manga-blue);font-weight:650;padding:6px 0}
+.cb-exam .cb-outils{position:static;gap:8px;align-items:center}
+.cb-jump{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-weight:600;white-space:nowrap}
+.cb-jump select{flex:1;min-width:0;width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:8px;font:inherit}
+.cb-exam .cb-outils :is(button,select){min-height:44px}
+#app #cbChrono{background:var(--ink);color:var(--card)}
+.cb-exam .cb-temps:not(:empty){order:4;flex-basis:100%;color:var(--bic)}
+.cb-exam .cb-partie{border:1px solid var(--line);border-radius:6px;padding:clamp(15px,3vw,34px);scroll-margin-top:100px;background:var(--card)}
+.cb-exam .cb-partie h2{border-left:6px solid var(--manga-yellow);padding-left:12px;line-height:1.25;font-size:clamp(20px,2.4vw,26px);break-after:avoid}
+.cb-exam .cb-enonce,.cb-exam .corrige{line-height:1.72;overflow-wrap:anywhere;overflow-x:auto}
+.cb-exam .qs>li{margin-block:15px}
+.cb-exam .cb-corrige summary{color:var(--manga-blue);cursor:pointer}
+.cb-exam .cb-corrige summary::after{content:"+";margin-left:auto;font-size:22px}
+.cb-exam .cb-corrige[open] summary::after{content:"−"}
+@media(max-width:760px){.cb-jump{flex-basis:100%}.cb-exam .cb-outils button{flex:1;font-size:14px;padding:6px;white-space:normal;line-height:1.3}.cb-exam .cb-outils .ic{display:none}.cb-cover .kicker{white-space:normal;flex-wrap:wrap}}
+@media print{.cb-cover,.cb-exam .cb-partie{background:white;color:black;border:none;box-shadow:none;padding:0}.cb-exam .cb-prono,.cb-exam .cb-outils,.cb-exam .cb-corrige{display:none!important}.cb-exam .cb-enonce{overflow:visible}.cb-exam .cb-partie{break-inside:auto}}

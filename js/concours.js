@@ -106,9 +106,9 @@ function carte(s) {
 
 function entete(s) {
   return `<a class="btn ghost" href="#concours">${ic('back')} Tous les concours blancs</a>
-    <header class="cb-head"><p class="kicker">${ic(MAT_IC[s.matiere] || 'book')} ${esc(s.matiere)} · ${esc(s.niveau)} · ${dureeTxt(s.duree)}${s.gratuit ? ' · Gratuit' : ''}</p>
-      <h1>${esc(s.titre)}</h1>
-      <div class="cb-prono"><span class="dlab">Pourquoi ce pronostic</span>${rich(s.pronostic)}</div></header>`;
+    <header class="cb-head cb-cover"><p class="kicker">${ic(MAT_IC[s.matiere] || 'book')} ${esc(s.matiere)} · ${esc(s.niveau)} · ${dureeTxt(s.duree)}${s.gratuit ? ' · Gratuit' : ''}</p>
+      <h1>${esc(s.titre).replace(" — ", "<br><span>")}${s.titre.includes(" — ") ? "</span>" : ""}</h1>
+      <details class="cb-prono"><summary>Pourquoi ce sujet ?</summary>${rich(s.pronostic)}</details></header>`;
 }
 
 function renderVerrou(el, s, C) {
@@ -151,9 +151,9 @@ async function renderSujet(el, meta, typeset) {
   let s;
   try { s = await api.cbSujet(meta.id); } catch (x) { s = null; }
   if (!s) { el.innerHTML = `<div class="cb-page">${entete(meta)}<div class="panel pad"><p>Sujet indisponible.</p></div></div>`; return; }
-  el.innerHTML = `<div class="cb-page">${entete(meta)}
-    <div class="cb-outils"><button class="btn" id="cbChrono">${ic('clock')} Lancer le chrono (${dureeTxt(s.duree)})</button><span class="cb-temps" id="cbTemps" role="timer" aria-live="off"></span><button class="btn ghost" id="cbTout">${ic('eye')} Afficher tous les corrigés</button></div>
-    ${s.parties.map((p, i) => `<section class="panel pad cb-partie">
+  el.innerHTML = `<div class="cb-page cb-exam">${entete(meta)}
+    <div class="cb-outils"><label class="cb-jump">Aller à<select aria-label="Aller à une partie"><option value="">Choisir une partie</option>${s.parties.map((p,i)=>`<option value="${i}">${esc(p.titre)}</option>`).join("")}</select></label><button class="btn" id="cbChrono">${ic('clock')} Lancer le chrono</button><span class="cb-temps" id="cbTemps" role="timer" aria-live="off"></span><button class="btn ghost" id="cbTout">${ic('eye')} Voir les corrigés</button></div>
+    ${s.parties.map((p, i) => `<section class="panel pad cb-partie" tabindex="-1">
       <h2>${esc(p.titre)}</h2>
       ${schemaPhysique(meta.id, i)}
       <div class="cb-enonce enonce">${enonceHTML(p.enonce)}</div>
@@ -161,11 +161,19 @@ async function renderSujet(el, meta, typeset) {
     </section>`).join('')}
     <p class="small">Sujet original Colle Express, rédigé pour l'entraînement. Toute reproduction ou diffusion est interdite.</p>
   </div>`;
+  const jump = el.querySelector('.cb-jump select');
+  jump.onchange = () => {
+    if (!jump.value) return;
+    const target = el.querySelectorAll('.cb-partie')[Number(jump.value)];
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
+    jump.value = '';
+  };
   const tps = el.querySelector('#cbTemps');
   el.querySelector('#cbChrono').onclick = e => {
     clearInterval(CHRONO);
     const fin = Date.now() + s.duree * 60000;
-    e.currentTarget.textContent = 'Recommencer le chrono';
+    e.currentTarget.textContent = 'Relancer le chrono';
     const tick = () => {
       const r = Math.max(0, fin - Date.now()), h = Math.floor(r / 3.6e6), m = Math.floor(r / 6e4) % 60, sec = Math.floor(r / 1000) % 60;
       tps.textContent = r ? `Temps restant : ${h} h ${String(m).padStart(2, '0')} min ${String(sec).padStart(2, '0')} s` : 'Temps écoulé : posez le stylo.';
@@ -173,7 +181,15 @@ async function renderSujet(el, meta, typeset) {
     };
     tick(); CHRONO = setInterval(tick, 1000);
   };
-  el.querySelector('#cbTout').onclick = () => el.querySelectorAll('.cb-corrige').forEach(d => d.open = true);
+  const toggle = el.querySelector('#cbTout');
+  const answers = [...el.querySelectorAll('.cb-corrige')];
+  const sync = () => { toggle.textContent = answers.every(d=>d.open) ? 'Masquer les corrigés' : 'Voir les corrigés'; };
+  answers.forEach(d=>d.addEventListener('toggle',sync));
+  toggle.onclick = () => {
+    const open = !answers.every(d=>d.open);
+    answers.forEach(d=>d.open = open);
+    sync();
+  };
   typeset?.(el);
   scrollTo(0, 0);
 }
