@@ -146,3 +146,14 @@
  #v-concours .ep-feuille figure{color:black;max-width:8cm!important;margin:8pt auto!important}
  #v-concours .ep-feuille figcaption{color:black}
 }
+.ep-schema{max-width:410px;margin:1em auto;text-align:center;break-inside:avoid}
+.ep-schema svg{display:block;width:100%;height:auto}
+.ep-schema figcaption{font-size:.92em;font-style:italic;line-height:1.35}
+@media print{.ep-feuille .cb-partie+.cb-partie{break-before:page}.ep-feuille .ep-schema{max-width:8cm!important}.ep-feuille .cb-enonce .qs>li{break-inside:avoid-page}}
+
+@media print{
+ #v-concours .ep-feuille:has(.ep-schema) .cb-partie:first-of-type .cb-enonce{font-size:10.8pt;line-height:1.36}
+ #v-concours .ep-feuille:has(.ep-schema) .cb-partie:first-of-type .qs>li{margin:.44em 0}
+ #v-concours .ep-feuille:has(.ep-schema) .cb-partie:first-of-type .ep-schema{max-width:6.4cm!important;margin:3pt auto!important}
+ #v-concours .ep-feuille:has(.ep-schema) .epreuve :is(.ep-theme,.ep-filiere,h1,.ep-duree,.ep-notice){padding-block:3pt!important;margin-block:3pt!important}
+}
